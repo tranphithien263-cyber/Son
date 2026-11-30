@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UnityFS Big Head Patcher</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #121829;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #ec4899;
+      --accent2: #10b981;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background:
+        radial-gradient(circle at 85% 12%, rgba(236, 72, 153, 0.22), transparent 42%),
+        radial-gradient(circle at 15% 88%, rgba(16, 185, 129, 0.18), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .box {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #fff, #f472b6, #6ee7b7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+    .drop {
+      display: block;
+      width: 100%;
+      padding: 20px 14px;
+      border: 1.5px dashed rgba(244, 114, 182, 0.45);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.03);
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .drop:hover {
+      border-color: #f472b6;
+      background: rgba(236, 72, 153, 0.08);
+    }
+    input[type="file"] { display: none; }
+    .meta {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      line-height: 1.65;
+      word-break: break-all;
+    }
+    .meta b { color: #6ee7b7; }
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 14px;
+    }
+    .row label {
+      font-size: 12.5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .row input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.45);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      outline: none;
+    }
+    #bigHeadBtn {
+      margin-top: 16px;
+      width: 100%;
+      padding: 15px 18px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6, #10b981);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(236, 72, 153, 0.38);
+    }
+    #bigHeadBtn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .log {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: #cbd5e1;
+      max-height: 150px;
+      overflow-y: auto;
+      line-height: 1.55;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>UNITYFS BIG HEAD PATCHER</h1>
+    <div class="sub">
+      Upload file gốc nhị phân (giữ nguyên tên file &amp; đúng 100% số byte ban đầu). Bấm <b>BIG HEAD</b> để tự động mở rộng tỉ lệ xương đầu và tải về ngay.
+    </div>
+
+    <label class="drop" for="fileInput">
+      <div style="font-weight: 800; font-size: 14px; color: #fff;">Chọn file gốc để patch</div>
+      <div style="font-size: 11.5px; color: #94a3b8; margin-top: 4px;">Hỗ trợ assetindexer... / .bundle / .assets</div>
+    </label>
+    <input id="fileInput" type="file" />
+
+    <div class="meta" id="fileMeta">
+      <div><b>Tên file:</b> Chưa chọn</div>
+      <div><b>Dung lượng gốc:</b> 0 bytes</div>
+    </div>
+
+    <div class="row">
+      <label for="scaleFactor">Độ to đầu (Scale):</label>
+      <input id="scaleFactor" type="number" step="0.1" min="1.2" max="10" value="3.5" />
+    </div>
+
+    <button id="bigHeadBtn" disabled>BIG HEAD &amp; TẢI FILE</button>
+
+    <div class="log" id="logBox">Sẵn sàng. Hãy chọn file gốc từ bộ nhớ máy.</div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById("fileInput");
+    const fileMeta = document.getElementById("fileMeta");
+    const scaleInput = document.getElementById("scaleFactor");
+    const bigHeadBtn = document.getElementById("bigHeadBtn");
+    const logBox = document.getElementById("logBox");
+
+    let originalFile = null;
+    let originalBuffer = null;
+
+    function log(msg) {
+      logBox.textContent = msg + "\n" + logBox.textContent;
+    }
+
+    function findBytes(haystack, needle, startIndex = 0) {
+      outer: for (let i = startIndex; i <= haystack.length - needle.length; i++) {
+        for (let j = 0; j < needle.length; j++) {
+          if (haystack[i + j] !== needle[j]) continue outer;
+        }
+        return i;
+      }
+      return -1;
+    }
+
+    fileInput.addEventListener("change", async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      originalFile = f;
+      originalBuffer = await f.arrayBuffer();
+
+      fileMeta.innerHTML = `
+        <div><b>Tên file:</b> ${f.name}</div>
+        <div><b>Dung lượng gốc:</b> ${originalBuffer.byteLength.toLocaleString("vi-VN")} bytes</div>
+      `;
+      bigHeadBtn.disabled = false;
+      log(`Đã nạp "${f.name}" (${originalBuffer.byteLength} bytes).`);
+    });
+
+    bigHeadBtn.addEventListener("click", () => {
+      if (!originalFile || !originalBuffer) return;
+
+      const headScale = parseFloat(scaleInput.value) || 3.5;
+      const neckScale = Math.max(1.2, headScale * 0.45);
+
+      // Sao chép đúng độ dài byte gốc, tuyệt đối không thêm/bớt byte nào
+      const outBuffer = originalBuffer.slice(0);
+      const u8 = new Uint8Array(outBuffer);
+      const view = new DataView(outBuffer);
+      const enc = new TextEncoder();
+
+      const targets = [
+        { name: "bone_Head", bytes: enc.encode("bone_Head"), factor: headScale },
+        { name: "bone_Neck", bytes: enc.encode("bone_Neck"), factor: neckScale }
+      ];
+
+      let patchedVectors = 0;
+
+      for (const t of targets) {
+        let idx = 0;
+        while (true) {
+          const pos = findBytes(u8, t.bytes, idx);
+          if (pos === -1) break;
+
+          // Quét vùng lân cận chuỗi tên xương để tìm vector scale 3 float32 (~1.0, 1.0, 1.0)
+          for (let delta = -96; delta <= 96; delta += 4) {
+            const p = pos + delta;
+            if (p >= 0 && p + 12 <= outBuffer.byteLength) {
+              const sx = view.getFloat32(p, true);
+              const sy = view.getFloat32(p + 4, true);
+              const sz = view.getFloat32(p + 8, true);
+
+              const validRange =
+                Number.isFinite(sx) && Number.isFinite(sy) && Number.isFinite(sz) &&
+                sx >= 0.5 && sx <= 2.5 &&
+                sy >= 0.5 && sy <= 2.5 &&
+                sz >= 0.5 && sz <= 2.5 &&
+                Math.abs(sx - 1.0) < 0.6 &&
+                Math.abs(sy - 1.0) < 0.6 &&
+                Math.abs(sz - 1.0) < 0.6;
+
+              if (validRange) {
+                view.setFloat32(p, sx * t.factor, true);
+                view.setFloat32(p + 4, sy * t.factor, true);
+                view.setFloat32(p + 8, sz * t.factor, true);
+                patchedVectors++;
+                break;
+              }
+            }
+          }
+          idx = pos + t.bytes.length;
+        }
+      }
+
+      const blob = new Blob([outBuffer], { type: "application/octet-stream" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      // Giữ nguyên 100% tên file gốc khi tải về
+      a.download = originalFile.name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+
+      log(
+        `Hoàn tất! Đã ghi đè ${patchedVectors} vector xương (Head x${headScale}).\n` +
+        `Tên tải về: ${originalFile.name}\n` +
+        `Dung lượng sau patch: ${blob.size} bytes (khớp 100% file gốc: ${blob.size === originalBuffer.byteLength}).`
+      );
+    });
+  </script>
+</body>
+</html>
